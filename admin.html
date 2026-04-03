@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Back-office — Administration</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#FDFAF5;color:#2D2417;min-height:100vh}
+
+/* Login */
+.login-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:1rem}
+.login-box{background:white;border:1.5px solid #E8D5C0;border-radius:16px;padding:2.5rem;width:100%;max-width:380px;text-align:center}
+.login-box h1{font-size:1.25rem;font-weight:700;margin-bottom:.5rem}
+.login-box p{font-size:.875rem;color:#8B6F47;margin-bottom:1.75rem}
+.fgroup{margin-bottom:1rem;text-align:left}
+.fgroup label{display:block;font-size:.75rem;font-weight:600;color:#8B6F47;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em}
+.fgroup input{width:100%;padding:10px 14px;border:1.5px solid #E8D5C0;border-radius:8px;font-size:.9rem;font-family:inherit;color:#2D2417}
+.fgroup input:focus{outline:none;border-color:#BA7517}
+.login-err{background:#FCEBEB;color:#A32D2D;font-size:.8rem;padding:.75rem 1rem;border-radius:8px;margin-bottom:1rem;display:none}
+
+/* App */
+.app{display:none}
+.sidebar{width:220px;background:white;border-right:1.5px solid #E8D5C0;min-height:100vh;padding:1.5rem 1rem;position:fixed;top:0;left:0}
+.sidebar h2{font-size:1rem;font-weight:700;margin-bottom:.25rem;color:#2D2417}
+.sidebar .site-sub{font-size:.75rem;color:#8B6F47;margin-bottom:2rem}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.875rem;color:#8B6F47;margin-bottom:2px;transition:all .15s}
+.nav-item:hover{background:#FAEEDA;color:#2D2417}
+.nav-item.active{background:#FAEEDA;color:#854F0B;font-weight:600}
+.nav-icon{font-size:16px;width:20px;text-align:center}
+.logout-btn{margin-top:auto;padding-top:1rem;border-top:1px solid #E8D5C0;margin-top:2rem}
+
+.main{margin-left:220px;padding:2rem}
+.page{display:none}.page.active{display:block}
+.page-title{font-size:1.25rem;font-weight:700;margin-bottom:1.5rem}
+
+/* Stats */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:2rem}
+.stat-card{background:white;border:1.5px solid #E8D5C0;border-radius:12px;padding:1.125rem}
+.stat-label{font-size:.75rem;font-weight:600;color:#8B6F47;text-transform:uppercase;letter-spacing:.04em;margin-bottom:.375rem}
+.stat-val{font-size:1.75rem;font-weight:700;color:#2D2417}
+.stat-card.accent .stat-val{color:#854F0B}
+
+/* Table */
+.tbl-wrap{background:white;border:1.5px solid #E8D5C0;border-radius:12px;overflow:hidden;margin-bottom:1.5rem}
+.tbl-header{padding:.875rem 1.25rem;border-bottom:1px solid #E8D5C0;display:flex;justify-content:space-between;align-items:center}
+.tbl-header span{font-size:.875rem;font-weight:600}
+.filter-row{display:flex;gap:8px}
+.filter-btn{padding:5px 12px;font-size:.75rem;border:1.5px solid #E8D5C0;background:white;border-radius:6px;cursor:pointer;color:#8B6F47;font-family:inherit;transition:all .15s}
+.filter-btn.active{background:#FAEEDA;border-color:#C9956C;color:#854F0B;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:.8rem}
+th{text-align:left;padding:9px 14px;color:#8B6F47;font-weight:600;border-bottom:1px solid #E8D5C0;white-space:nowrap;text-transform:uppercase;font-size:.7rem;letter-spacing:.04em}
+td{padding:12px 14px;border-bottom:1px solid #F5EDE0}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#FDFAF5}
+.client-name{font-weight:600;font-size:.875rem}
+.client-email{font-size:.75rem;color:#8B6F47;margin-top:1px}
+.badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:.7rem;font-weight:600}
+.b-ok{background:#EAF3DE;color:#3B6D11}
+.b-pend{background:#FAEEDA;color:#633806}
+.b-cancel{background:#F1EFE8;color:#5F5E5A}
+.action-btn{font-size:.7rem;padding:4px 10px;background:white;border:1px solid #E8D5C0;border-radius:6px;cursor:pointer;color:#8B6F47;font-family:inherit;transition:all .15s}
+.action-btn:hover{border-color:#C9956C;color:#2D2417}
+
+/* Availability manager */
+.avail-grid{display:grid;gap:1rem}
+.avail-card{background:white;border:1.5px solid #E8D5C0;border-radius:12px;padding:1rem 1.25rem}
+.avail-card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem}
+.avail-date{font-size:.875rem;font-weight:600;text-transform:capitalize}
+.slots-wrap{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.slot-tag{display:flex;align-items:center;gap:5px;background:#FAEEDA;border:1px solid #E8D5C0;border-radius:6px;padding:4px 10px;font-size:.75rem;font-weight:500;color:#633806}
+.rm-slot{background:none;border:none;cursor:pointer;color:#C9956C;font-size:14px;line-height:1;padding:0}
+.rm-slot:hover{color:#A32D2D}
+.taken-slot{display:flex;align-items:center;gap:5px;background:#F1EFE8;border:1px solid #E8D5C0;border-radius:6px;padding:4px 10px;font-size:.75rem;color:#8B6F47}
+
+/* Add availability form */
+.add-form{background:white;border:1.5px solid #E8D5C0;border-radius:12px;padding:1.25rem;margin-bottom:1.5rem}
+.add-form h3{font-size:.875rem;font-weight:600;margin-bottom:1rem}
+.add-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.add-row .fgroup{margin-bottom:0}
+.add-row input[type=date],.add-row select{padding:9px 12px;border:1.5px solid #E8D5C0;border-radius:8px;font-size:.875rem;font-family:inherit;color:#2D2417;background:white}
+
+/* Buttons */
+.btn-p{background:#BA7517;color:white;border:none;padding:10px 20px;border-radius:8px;font-size:.875rem;font-weight:600;cursor:pointer;font-family:inherit;transition:background .15s}
+.btn-p:hover{background:#854F0B}
+.btn-s{background:white;color:#8B6F47;border:1.5px solid #E8D5C0;padding:10px 20px;border-radius:8px;font-size:.875rem;cursor:pointer;font-family:inherit;transition:all .15s}
+.btn-s:hover{border-color:#C9956C;color:#2D2417}
+.btn-danger{background:white;color:#A32D2D;border:1.5px solid #F09595;padding:7px 14px;border-radius:8px;font-size:.75rem;cursor:pointer;font-family:inherit}
+.btn-danger:hover{background:#FCEBEB}
+
+.loader{color:#8B6F47;font-size:.875rem;padding:1rem}
+.empty-state{text-align:center;padding:3rem 1rem;color:#8B6F47;font-size:.875rem}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-wrap" id="login-wrap">
+  <div class="login-box">
+    <h1>Administration</h1>
+    <p>Accès réservé — identifie-toi pour continuer</p>
+    <div id="login-err" class="login-err">Mot de passe incorrect.</div>
+    <div class="fgroup"><label>Mot de passe</label><input type="password" id="pwd-input" placeholder="••••••••" onkeydown="if(event.key==='Enter')login()" /></div>
+    <button class="btn-p" style="width:100%;margin-top:.5rem" onclick="login()">Entrer</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app" id="app">
+  <div class="sidebar">
+    <h2>Mon espace</h2>
+    <p class="site-sub">Administration</p>
+    <div class="nav-item active" onclick="showPage('dashboard',this)"><span class="nav-icon">◻</span> Dashboard</div>
+    <div class="nav-item" onclick="showPage('reservations',this)"><span class="nav-icon">◻</span> Réservations</div>
+    <div class="nav-item" onclick="showPage('dispos',this)"><span class="nav-icon">◻</span> Disponibilités</div>
+    <div class="logout-btn">
+      <div class="nav-item" onclick="logout()" style="color:#A32D2D"><span class="nav-icon">◻</span> Déconnexion</div>
+    </div>
+  </div>
+
+  <div class="main">
+    <!-- Dashboard -->
+    <div class="page active" id="page-dashboard">
+      <p class="page-title">Dashboard</p>
+      <div class="stats-grid" id="stats"></div>
+      <p style="font-size:.875rem;font-weight:600;margin-bottom:.75rem">Prochaines réservations</p>
+      <div class="tbl-wrap"><div id="upcoming-list"><div class="loader">Chargement...</div></div></div>
+    </div>
+
+    <!-- Réservations -->
+    <div class="page" id="page-reservations">
+      <p class="page-title">Réservations</p>
+      <div class="tbl-wrap">
+        <div class="tbl-header">
+          <span id="resa-count">Toutes les réservations</span>
+          <div class="filter-row">
+            <button class="filter-btn active" onclick="filterResa('all',this)">Toutes</button>
+            <button class="filter-btn" onclick="filterResa('confirmé',this)">Confirmées</button>
+            <button class="filter-btn" onclick="filterResa('en attente',this)">En attente</button>
+            <button class="filter-btn" onclick="filterResa('annulé',this)">Annulées</button>
+          </div>
+        </div>
+        <div id="resa-table"><div class="loader">Chargement...</div></div>
+      </div>
+    </div>
+
+    <!-- Disponibilités -->
+    <div class="page" id="page-dispos">
+      <p class="page-title">Disponibilités</p>
+      <div class="add-form">
+        <h3>Ajouter des créneaux</h3>
+        <div class="add-row">
+          <div class="fgroup"><label style="font-size:.75rem;font-weight:600;color:#8B6F47;display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em">Date</label><input type="date" id="new-date" /></div>
+          <div class="fgroup"><label style="font-size:.75rem;font-weight:600;color:#8B6F47;display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em">Heure</label>
+            <select id="new-heure">
+              <option value="09:00">09:00</option><option value="10:00">10:00</option>
+              <option value="11:00">11:00</option><option value="12:00">12:00</option>
+              <option value="14:00" selected>14:00</option><option value="15:00">15:00</option>
+              <option value="16:00">16:00</option><option value="17:00">17:00</option>
+              <option value="18:00">18:00</option>
+            </select>
+          </div>
+          <button class="btn-p" onclick="add_dispo()">Ajouter</button>
+        </div>
+      </div>
+      <div id="dispos-list"><div class="loader">Chargement...</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://rudfsttshpnqxhdstxkz.supabase.co'
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ1ZGZzdHRzaHBucXhoZHN0eGt6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyNDE3NDQsImV4cCI6MjA5MDgxNzc0NH0.laWYVNwQtd7I3p9oL2WIT0WfFpUuW6pywFyfKWWk_1Q'
+const { createClient } = supabase
+const db = createClient(SUPABASE_URL, SUPABASE_KEY)
+
+// ⚠️ Change this password before going live !
+const ADMIN_PASSWORD = 'coaching2026'
+
+let allResas = []
+let currentFilter = 'all'
+
+function login() {
+  const pwd = document.getElementById('pwd-input').value
+  if (pwd === ADMIN_PASSWORD) {
+    document.getElementById('login-wrap').style.display = 'none'
+    document.getElementById('app').style.display = 'block'
+    load_all()
+  } else {
+    document.getElementById('login-err').style.display = 'block'
+  }
+}
+
+function logout() {
+  document.getElementById('login-wrap').style.display = 'flex'
+  document.getElementById('app').style.display = 'none'
+  document.getElementById('pwd-input').value = ''
+  document.getElementById('login-err').style.display = 'none'
+}
+
+function showPage(name, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'))
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'))
+  document.getElementById('page-'+name).classList.add('active')
+  el.classList.add('active')
+  if (name === 'dispos') load_dispos()
+}
+
+async function load_all() {
+  await Promise.all([load_stats(), load_upcoming(), load_resas()])
+}
+
+async function load_stats() {
+  const today = new Date().toISOString().slice(0,10)
+  const { data } = await db.from('reservations').select('prix,statut,date')
+  if (!data) return
+  const total = data.length
+  const upcoming = data.filter(r => r.date >= today && r.statut !== 'annulé').length
+  const revenue = data.filter(r => r.statut === 'confirmé').reduce((s,r) => s+r.prix, 0)
+  const pending = data.filter(r => r.statut === 'en attente').length
+  document.getElementById('stats').innerHTML = [
+    {l:'Réservations totales', v:total},
+    {l:'À venir', v:upcoming},
+    {l:'En attente', v:pending},
+    {l:'Chiffre d\'affaires', v:revenue+' €', accent:true},
+  ].map(s => `<div class="stat-card ${s.accent?'accent':''}"><p class="stat-label">${s.l}</p><p class="stat-val">${s.v}</p></div>`).join('')
+}
+
+async function load_upcoming() {
+  const today = new Date().toISOString().slice(0,10)
+  const { data } = await db.from('reservations').select('*').gte('date',today).neq('statut','annulé').order('date').order('heure').limit(5)
+  const el = document.getElementById('upcoming-list')
+  if (!data || !data.length) { el.innerHTML = '<div class="empty-state">Aucune réservation à venir.</div>'; return }
+  el.innerHTML = render_table(data, false)
+}
+
+async function load_resas() {
+  const { data } = await db.from('reservations').select('*').order('date',{ascending:false}).order('heure')
+  if (data) allResas = data
+  render_resas()
+}
+
+function render_resas() {
+  const filtered = currentFilter === 'all' ? allResas : allResas.filter(r => r.statut === currentFilter)
+  document.getElementById('resa-count').textContent = `${filtered.length} réservation${filtered.length>1?'s':''}`
+  document.getElementById('resa-table').innerHTML = filtered.length ? render_table(filtered, true) : '<div class="empty-state">Aucune réservation.</div>'
+}
+
+function filterResa(filter, el) {
+  currentFilter = filter
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'))
+  el.classList.add('active')
+  render_resas()
+}
+
+function render_table(data, showActions) {
+  return `<table>
+    <thead><tr>
+      <th>Client</th><th>Service</th><th>Date</th><th>Heure</th><th>Prix</th><th>Statut</th>${showActions?'<th></th>':''}
+    </tr></thead>
+    <tbody>${data.map(r => {
+      const d = new Date(r.date+'T12:00:00')
+      const dl = d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})
+      const bc = r.statut==='confirmé'?'b-ok':r.statut==='annulé'?'b-cancel':'b-pend'
+      return `<tr>
+        <td><p class="client-name">${r.prenom} ${r.nom}</p><p class="client-email">${r.email}</p></td>
+        <td>${r.service}</td>
+        <td style="text-transform:capitalize">${dl}</td>
+        <td>${r.heure}</td>
+        <td>${r.prix===0?'—':r.prix+' €'}</td>
+        <td><span class="badge ${bc}">${r.statut}</span></td>
+        ${showActions ? `<td style="display:flex;gap:6px">
+          ${r.statut!=='confirmé'?`<button class="action-btn" onclick="update_statut('${r.id}','confirmé')">Confirmer</button>`:''}
+          ${r.statut!=='annulé'?`<button class="btn-danger" onclick="update_statut('${r.id}','annulé')">Annuler</button>`:''}
+        </td>` : ''}
+      </tr>`
+    }).join('')}</tbody>
+  </table>`
+}
+
+async function update_statut(id, statut) {
+  await db.from('reservations').update({statut}).eq('id',id)
+  if (statut === 'annulé') {
+    const r = allResas.find(x => x.id === id)
+    if (r) await db.from('disponibilites').update({disponible:true}).eq('date',r.date).eq('heure',r.heure)
+  }
+  await load_resas(); load_stats()
+}
+
+async function load_dispos() {
+  const today = new Date().toISOString().slice(0,10)
+  const { data } = await db.from('disponibilites').select('*').gte('date',today).order('date').order('heure')
+  const el = document.getElementById('dispos-list')
+  if (!data || !data.length) { el.innerHTML = '<div class="empty-state">Aucune disponibilité définie.</div>'; return }
+
+  const byDate = {}
+  data.forEach(r => {
+    if (!byDate[r.date]) byDate[r.date] = []
+    byDate[r.date].push(r)
+  })
+
+  el.innerHTML = `<div class="avail-grid">${Object.keys(byDate).sort().map(dateKey => {
+    const d = new Date(dateKey+'T12:00:00')
+    const lbl = d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})
+    const slots = byDate[dateKey]
+    return `<div class="avail-card">
+      <div class="avail-card-header">
+        <span class="avail-date">${lbl}</span>
+        <button class="btn-danger" onclick="delete_date('${dateKey}')">Supprimer ce jour</button>
+      </div>
+      <div class="slots-wrap">
+        ${slots.map(s => s.disponible
+          ? `<div class="slot-tag">${s.heure}<button class="rm-slot" onclick="rm_slot('${s.id}','${s.heure}')">×</button></div>`
+          : `<div class="taken-slot">${s.heure} <span style="font-size:.65rem;opacity:.7">réservé</span></div>`
+        ).join('')}
+      </div>
+    </div>`
+  }).join('')}</div>`
+
+  document.getElementById('new-date').min = today
+}
+
+async function add_dispo() {
+  const date = document.getElementById('new-date').value
+  const heure = document.getElementById('new-heure').value
+  if (!date) { alert('Choisis une date.'); return }
+  const { error } = await db.from('disponibilites').insert({date, heure, disponible:true})
+  if (error) { alert('Ce créneau existe peut-être déjà.'); return }
+  load_dispos(); load_stats()
+}
+
+async function rm_slot(id) {
+  await db.from('disponibilites').delete().eq('id', id)
+  load_dispos()
+}
+
+async function delete_date(dateKey) {
+  if (!confirm(`Supprimer tous les créneaux du ${dateKey} ?`)) return
+  await db.from('disponibilites').delete().eq('date', dateKey)
+  load_dispos()
+}
+</script>
+</body>
+</html>
