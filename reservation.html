@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Réservation</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://js.stripe.com/v3/"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,-apple-system,sans-serif;background:#FDFAF5;color:#2D2417;min-height:100vh;padding:2rem 1rem}
@@ -14,8 +13,6 @@ h1{font-size:1.5rem;font-weight:600;margin-bottom:.25rem;color:#2D2417}
 .subtitle{font-size:.9rem;color:#8B6F47;margin-bottom:2rem}
 .step{display:none}.step.active{display:block}
 .stitle{font-size:1.1rem;font-weight:600;margin-bottom:1.25rem}
-
-/* Progress */
 .prog{display:flex;align-items:center;margin-bottom:2rem}
 .prog-item{display:flex;align-items:center;gap:6px}
 .prog-dot{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0;border:2px solid #E8D5C0}
@@ -24,8 +21,6 @@ h1{font-size:1.5rem;font-weight:600;margin-bottom:.25rem;color:#2D2417}
 .prog-dot.pending{background:white;border-color:#E8D5C0;color:#C9956C}
 .prog-label{font-size:12px;color:#8B6F47;white-space:nowrap}
 .prog-line{flex:1;height:1px;background:#E8D5C0;min-width:12px;max-width:30px}
-
-/* Services */
 .services-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:1.5rem}
 .svc{background:white;border:1.5px solid #E8D5C0;border-radius:12px;padding:1rem 1.125rem;cursor:pointer;transition:all .15s}
 .svc:hover{border-color:#C9956C}
@@ -35,8 +30,6 @@ h1{font-size:1.5rem;font-weight:600;margin-bottom:.25rem;color:#2D2417}
 .svc-foot{display:flex;justify-content:space-between;align-items:center}
 .svc-dur{font-size:.75rem;color:#8B6F47}
 .svc-price{font-size:.875rem;font-weight:600;color:#854F0B}
-
-/* Calendar */
 .cal{background:white;border:1.5px solid #E8D5C0;border-radius:12px;padding:1.25rem;margin-bottom:1rem}
 .cal-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
 .cal-hdr span{font-size:.9rem;font-weight:600;text-transform:capitalize}
@@ -48,53 +41,35 @@ h1{font-size:1.5rem;font-weight:600;margin-bottom:.25rem;color:#2D2417}
 .cday.avail{cursor:pointer;background:#FAEEDA;color:#633806;font-weight:600}
 .cday.avail:hover{background:#FAC775}
 .cday.selday{background:#BA7517;color:white;font-weight:600}
-
-/* Slots */
 .slots-wrap{margin-bottom:1.25rem}
 .slots-title{font-size:.8rem;font-weight:600;color:#8B6F47;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.75rem}
 .slots-grid{display:flex;flex-wrap:wrap;gap:8px}
 .slotbtn{padding:8px 18px;font-size:13px;font-weight:500;border:1.5px solid #E8D5C0;background:white;border-radius:8px;cursor:pointer;color:#2D2417;transition:all .15s}
 .slotbtn:hover{border-color:#C9956C;background:#FAEEDA}
 .slotbtn.sel{background:#BA7517;border-color:#BA7517;color:white}
-
-/* Form */
 .fgroup{margin-bottom:1rem}
 .fgroup label{display:block;font-size:.8rem;font-weight:600;color:#8B6F47;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em}
 .fgroup input,.fgroup textarea{width:100%;padding:10px 14px;border:1.5px solid #E8D5C0;border-radius:8px;font-size:.9rem;background:white;color:#2D2417;font-family:inherit;transition:border-color .15s}
 .fgroup input:focus,.fgroup textarea:focus{outline:none;border-color:#BA7517}
 .fgroup textarea{height:80px;resize:vertical}
 .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-
-/* Summary */
 .sum-box{background:#FAEEDA;border-radius:12px;padding:1.125rem 1.25rem;margin-bottom:1.25rem}
 .sum-row{display:flex;justify-content:space-between;padding:4px 0;font-size:.875rem}
 .sum-label{color:#8B6F47}
 .sum-val{font-weight:600;color:#2D2417;text-transform:capitalize}
 .sum-divider{border:none;border-top:1px solid #E8D5C0;margin:8px 0}
 .sum-total .sum-val{font-size:1.1rem;color:#854F0B}
-
-/* Stripe */
-.stripe-box{background:white;border:1.5px solid #E8D5C0;border-radius:12px;padding:1.25rem;margin-bottom:1.25rem}
-.stripe-header{display:flex;align-items:center;gap:8px;margin-bottom:1.25rem}
-.stripe-badge{background:#635BFF;color:white;font-size:10px;font-weight:700;padding:3px 8px;border-radius:4px;letter-spacing:.05em}
-.stripe-lbl{font-size:.8rem;color:#8B6F47}
-#stripe-element{min-height:44px}
-.stripe-loading{font-size:.875rem;color:#8B6F47;padding:.5rem 0}
-
-/* Buttons */
+.info-box{background:white;border:1.5px solid #E8D5C0;border-radius:12px;padding:1.125rem 1.25rem;margin-bottom:1.25rem;display:flex;gap:12px;align-items:flex-start}
+.info-text{font-size:.8rem;color:#8B6F47;line-height:1.6}
+.info-text strong{color:#2D2417}
 .btn-p{background:#BA7517;color:white;border:none;padding:11px 24px;border-radius:8px;font-size:.9rem;font-weight:600;cursor:pointer;transition:background .15s;font-family:inherit}
 .btn-p:hover{background:#854F0B}
 .btn-p:disabled{opacity:.4;cursor:default}
 .btn-s{background:white;color:#8B6F47;border:1.5px solid #E8D5C0;padding:11px 24px;border-radius:8px;font-size:.9rem;cursor:pointer;font-family:inherit;transition:all .15s}
 .btn-s:hover{border-color:#C9956C;color:#2D2417}
 .nav-row{display:flex;gap:10px;margin-top:1.5rem}
-
-/* Messages */
 .error-msg{background:#FCEBEB;border:1px solid #F09595;color:#A32D2D;padding:.875rem 1rem;border-radius:8px;font-size:.875rem;margin-bottom:1rem}
 .loader{text-align:center;padding:2rem;color:#8B6F47;font-size:.9rem}
-.no-slots{font-size:.875rem;color:#8B6F47;font-style:italic;padding:.5rem 0}
-
-/* Confirmation */
 .confirm-wrap{text-align:center;padding:2.5rem 1rem}
 .check-circle{width:64px;height:64px;border-radius:50%;background:#EAF3DE;display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem}
 .confirm-wrap h2{font-size:1.25rem;font-weight:700;margin-bottom:.5rem}
@@ -105,19 +80,14 @@ h1{font-size:1.5rem;font-weight:600;margin-bottom:.25rem;color:#2D2417}
 <div class="container">
   <h1>Prendre rendez-vous</h1>
   <p class="subtitle">Choisis ton accompagnement et réserve en quelques minutes</p>
-
   <div class="prog" id="prog"></div>
 
-  <!-- Étape 1 : Service -->
   <div class="step active" id="s1">
     <p class="stitle">Quel accompagnement ?</p>
     <div class="services-grid" id="svc-grid"></div>
-    <div class="nav-row">
-      <button class="btn-p" id="b1" disabled onclick="gostep(2)">Choisir une date →</button>
-    </div>
+    <div class="nav-row"><button class="btn-p" id="b1" disabled onclick="gostep(2)">Choisir une date →</button></div>
   </div>
 
-  <!-- Étape 2 : Calendrier -->
   <div class="step" id="s2">
     <p class="stitle">Choisir une date</p>
     <div id="cal-loading" class="loader">Chargement des disponibilités...</div>
@@ -134,7 +104,6 @@ h1{font-size:1.5rem;font-weight:600;margin-bottom:.25rem;color:#2D2417}
     </div>
   </div>
 
-  <!-- Étape 3 : Coordonnées -->
   <div class="step" id="s3">
     <p class="stitle">Tes coordonnées</p>
     <div class="two-col">
@@ -150,33 +119,24 @@ h1{font-size:1.5rem;font-weight:600;margin-bottom:.25rem;color:#2D2417}
     </div>
   </div>
 
-  <!-- Étape 4 : Paiement -->
   <div class="step" id="s4">
-    <p class="stitle">Récapitulatif & paiement</p>
+    <p class="stitle">Récapitulatif</p>
     <div class="sum-box" id="sum-box"></div>
-
-    <!-- Affiché seulement si le service est payant -->
-    <div id="payment-section" style="display:none">
-      <div class="stripe-box">
-        <div class="stripe-header">
-          <span class="stripe-badge">STRIPE</span>
-          <span class="stripe-lbl">Paiement 100% sécurisé</span>
+    <div id="info-paiement" style="display:none">
+      <div class="info-box">
+        <div class="info-text">
+          🔒 <strong>Paiement sécurisé via Stripe.</strong><br>
+          Tu vas être redirigée vers la page de paiement Stripe. Une fois le paiement validé, ton rendez-vous est confirmé.
         </div>
-        <div id="stripe-loading" class="stripe-loading">Chargement du formulaire de paiement...</div>
-        <div id="stripe-element"></div>
       </div>
     </div>
-
     <div id="error-pay" style="display:none" class="error-msg"></div>
     <div class="nav-row">
       <button class="btn-s" onclick="gostep(3)">← Retour</button>
-      <button class="btn-p" id="btn-pay" style="flex:1" onclick="confirmer_resa()">
-        Confirmer la réservation
-      </button>
+      <button class="btn-p" id="btn-pay" style="flex:1" onclick="confirmer_resa()">Confirmer la réservation</button>
     </div>
   </div>
 
-  <!-- Étape 5 : Confirmation -->
   <div class="step" id="s5">
     <div class="confirm-wrap">
       <div class="check-circle">
@@ -186,165 +146,116 @@ h1{font-size:1.5rem;font-weight:600;margin-bottom:.25rem;color:#2D2417}
       </div>
       <h2>Réservation confirmée !</h2>
       <p id="conf-det" style="margin-top:.5rem;margin-bottom:1.5rem"></p>
-      <p>Un email de confirmation vous a été envoyé avec tous les détails de votre séance.</p>
-      <div style="margin-top:1.5rem">
-        <button class="btn-s" onclick="reset_booking()">Prendre un autre rendez-vous</button>
-      </div>
+      <p>Tu vas recevoir un email de confirmation avec tous les détails de ta séance.</p>
+      <div style="margin-top:1.5rem"><button class="btn-s" onclick="reset_booking()">Prendre un autre rendez-vous</button></div>
     </div>
   </div>
 </div>
 
 <script>
-// ─── Configuration ───────────────────────────────────────────────
 const SUPABASE_URL = 'https://rudfsttshpnqxhdstxkz.supabase.co'
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ1ZGZzdHRzaHBucXhoZHN0eGt6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyNDE3NDQsImV4cCI6MjA5MDgxNzc0NH0.laWYVNwQtd7I3p9oL2WIT0WfFpUuW6pywFyfKWWk_1Q'
-const STRIPE_PUBLIC_KEY = 'pk_test_51JmNoIHdNpmRhJAAjSmP2mK93JrzxVH1bbCqyCpX93yEhYhDSpHfgRMj0dAyFwammeCHbmIXn74ATTbqjU5BftbY0040WE3PLG'
-
 const { createClient } = supabase
 const db = createClient(SUPABASE_URL, SUPABASE_KEY)
-const stripeClient = Stripe(STRIPE_PUBLIC_KEY)
 
-// ─── Services ────────────────────────────────────────────────────
+// ⚠️ Remplace les stripeLink par tes vrais liens quand tu passes en mode live
 const SVCS = [
-  { id:'deco', name:'Bilan découverte', dur:'45 min', price:0,   desc:'Séance offerte pour se rencontrer' },
-  { id:'ind',  name:'Séance individuelle', dur:'1h',  price:80,  desc:'Accompagnement personnalisé' },
-  { id:'pack', name:'Pack 5 séances', dur:'5 × 1h',  price:350, desc:'Suivi sur la durée, économie de 50 €' },
+  { id:'deco', name:'Bilan découverte', dur:'45 min', price:0, desc:'Séance offerte pour se rencontrer', stripeLink:null },
+  { id:'ind', name:'Séance individuelle', dur:'1h', price:80, desc:'Accompagnement personnalisé', stripeLink:'https://buy.stripe.com/test_5kQ6oH0OI1d2aWifRC5Rm00' },
+  { id:'pack', name:'Pack 5 séances', dur:'5 × 1h', price:350, desc:'Suivi sur la durée, économie de 50 €', stripeLink:'https://book.stripe.com/test_dRm7sL6927Bq2pMeNy5Rm01' },
 ]
 
-// ─── État de l'application ───────────────────────────────────────
 const today = new Date(); today.setHours(0,0,0,0)
 function ds(d){ return d.toISOString().slice(0,10) }
+let st = { step:1, svc:null, date:null, slot:null, dispos:{}, month:new Date(today.getFullYear(),today.getMonth(),1) }
 
-let st = {
-  step: 1, svc: null, date: null, slot: null, dispos: {},
-  month: new Date(today.getFullYear(), today.getMonth(), 1),
-  stripeElements: null, resaId: null
-}
-
-// ─── Navigation ──────────────────────────────────────────────────
-async function gostep(n) {
-  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'))
+function gostep(n){
+  document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'))
   document.getElementById('s'+n).classList.add('active')
-  st.step = n
-  if (n === 2) loadDispos()
-  if (n === 4) await init_payment_step()
+  st.step=n
+  if(n===2) loadDispos()
+  if(n===4) render_recap()
   render_prog()
   window.scrollTo(0,0)
 }
 
-function render_prog() {
-  const steps = ['Service','Date','Coordonnées','Paiement']
-  const prog = document.getElementById('prog')
-  if (st.step === 5) { prog.style.display='none'; return }
-  prog.style.display = 'flex'
-  prog.innerHTML = steps.map((s,i) => {
-    const n=i+1; const done=n<st.step; const active=n===st.step
-    const cls = done?'done':active?'active':'pending'
-    return `<div class="prog-item">
-      ${i>0?`<div class="prog-line" style="background:${done?'#BA7517':'#E8D5C0'}"></div>`:''}
-      <div class="prog-dot ${cls}">${done?'✓':n}</div>
-      <span class="prog-label">${s}</span>
-    </div>`
+function render_prog(){
+  const steps=['Service','Date','Coordonnées','Paiement']
+  const prog=document.getElementById('prog')
+  if(st.step===5){prog.style.display='none';return}
+  prog.style.display='flex'
+  prog.innerHTML=steps.map((s,i)=>{
+    const n=i+1;const done=n<st.step;const active=n===st.step
+    const cls=done?'done':active?'active':'pending'
+    return`<div class="prog-item">${i>0?`<div class="prog-line" style="background:${done?'#BA7517':'#E8D5C0'}"></div>`:''}
+      <div class="prog-dot ${cls}">${done?'✓':n}</div><span class="prog-label">${s}</span></div>`
   }).join('')
 }
 
-// ─── Services ────────────────────────────────────────────────────
-function render_svcs() {
-  document.getElementById('svc-grid').innerHTML = SVCS.map(s => `
+function render_svcs(){
+  document.getElementById('svc-grid').innerHTML=SVCS.map(s=>`
     <div class="svc ${st.svc?.id===s.id?'sel':''}" onclick="sel_svc('${s.id}')">
-      <p class="svc-name">${s.name}</p>
-      <p class="svc-desc">${s.desc}</p>
-      <div class="svc-foot">
-        <span class="svc-dur">${s.dur}</span>
-        <span class="svc-price">${s.price===0?'Offert':s.price+' €'}</span>
-      </div>
+      <p class="svc-name">${s.name}</p><p class="svc-desc">${s.desc}</p>
+      <div class="svc-foot"><span class="svc-dur">${s.dur}</span><span class="svc-price">${s.price===0?'Offert':s.price+' €'}</span></div>
     </div>`).join('')
 }
 
-function sel_svc(id) {
-  st.svc = SVCS.find(s => s.id===id)
-  render_svcs()
-  document.getElementById('b1').disabled = false
-}
+function sel_svc(id){ st.svc=SVCS.find(s=>s.id===id); render_svcs(); document.getElementById('b1').disabled=false }
 
-// ─── Calendrier ──────────────────────────────────────────────────
-async function loadDispos() {
-  document.getElementById('cal-loading').style.display = 'block'
-  document.getElementById('cal').style.display = 'none'
-  document.getElementById('slots-sec').style.display = 'none'
-  const { data, error } = await db.from('disponibilites').select('date,heure').eq('disponible',true).gte('date',ds(today)).order('date').order('heure')
-  if (error) { document.getElementById('cal-loading').textContent = 'Erreur de chargement. Actualise la page.'; return }
-  st.dispos = {}
-  data.forEach(r => {
-    if (!st.dispos[r.date]) st.dispos[r.date] = []
-    st.dispos[r.date].push(r.heure)
-  })
-  document.getElementById('cal-loading').style.display = 'none'
-  document.getElementById('cal').style.display = 'block'
+async function loadDispos(){
+  document.getElementById('cal-loading').style.display='block'
+  document.getElementById('cal').style.display='none'
+  document.getElementById('slots-sec').style.display='none'
+  const{data,error}=await db.from('disponibilites').select('date,heure').eq('disponible',true).gte('date',ds(today)).order('date').order('heure')
+  if(error){document.getElementById('cal-loading').textContent='Erreur de chargement. Actualise la page.';return}
+  st.dispos={}
+  data.forEach(r=>{if(!st.dispos[r.date])st.dispos[r.date]=[];st.dispos[r.date].push(r.heure)})
+  document.getElementById('cal-loading').style.display='none'
+  document.getElementById('cal').style.display='block'
   render_cal()
 }
 
-function render_cal() {
-  const y=st.month.getFullYear(), m=st.month.getMonth()
+function render_cal(){
+  const y=st.month.getFullYear(),m=st.month.getMonth()
   const mname=st.month.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})
-  const first=new Date(y,m,1).getDay(); const off=first===0?6:first-1
+  const first=new Date(y,m,1).getDay();const off=first===0?6:first-1
   const days=new Date(y,m+1,0).getDate()
-  const dn=['Lu','Ma','Me','Je','Ve','Sa','Di']
-  let cells=dn.map(d=>`<div class="cdn">${d}</div>`).join('')
-  for(let i=0;i<off;i++) cells+='<div></div>'
+  let cells=['Lu','Ma','Me','Je','Ve','Sa','Di'].map(d=>`<div class="cdn">${d}</div>`).join('')
+  for(let i=0;i<off;i++)cells+='<div></div>'
   for(let d=1;d<=days;d++){
     const k=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`
-    const isA=!!st.dispos[k]; const isSel=st.date===k
-    const isPast=new Date(k+'T12:00:00')<today
+    const isA=!!st.dispos[k];const isSel=st.date===k;const isPast=new Date(k+'T12:00:00')<today
     let cls='cday'
-    if(!isPast&&isSel) cls+=' selday'
-    else if(!isPast&&isA) cls+=' avail'
-    const oc=isA&&!isPast?`onclick="sel_date('${k}')"`:'';
-    cells+=`<div class="${cls}" ${oc}>${d}</div>`
+    if(!isPast&&isSel)cls+=' selday';else if(!isPast&&isA)cls+=' avail'
+    cells+=`<div class="${cls}" ${isA&&!isPast?`onclick="sel_date('${k}')"`:''}>${d}</div>`
   }
-  document.getElementById('cal').innerHTML=`
-    <div class="cal-hdr">
-      <button class="cal-nav" onclick="prev_m()">‹</button>
-      <span>${mname}</span>
-      <button class="cal-nav" onclick="next_m()">›</button>
-    </div>
-    <div class="cal-grid">${cells}</div>`
+  document.getElementById('cal').innerHTML=`<div class="cal-hdr">
+    <button class="cal-nav" onclick="prev_m()">‹</button><span>${mname}</span><button class="cal-nav" onclick="next_m()">›</button>
+  </div><div class="cal-grid">${cells}</div>`
 }
 
-function prev_m(){ st.month=new Date(st.month.getFullYear(),st.month.getMonth()-1,1); render_cal() }
-function next_m(){ st.month=new Date(st.month.getFullYear(),st.month.getMonth()+1,1); render_cal() }
+function prev_m(){st.month=new Date(st.month.getFullYear(),st.month.getMonth()-1,1);render_cal()}
+function next_m(){st.month=new Date(st.month.getFullYear(),st.month.getMonth()+1,1);render_cal()}
 
-function sel_date(k){
-  st.date=k; st.slot=null
-  render_cal(); render_slots()
-  document.getElementById('b2').disabled=true
-}
+function sel_date(k){st.date=k;st.slot=null;render_cal();render_slots();document.getElementById('b2').disabled=true}
 
 function render_slots(){
-  const sec=document.getElementById('slots-sec')
-  const list=document.getElementById('slots-list')
+  const sec=document.getElementById('slots-sec');const list=document.getElementById('slots-list')
   if(!st.date||!st.dispos[st.date]){sec.style.display='none';return}
   sec.style.display='block'
-  list.innerHTML=st.dispos[st.date].map(t=>`
-    <button class="slotbtn ${st.slot===t?'sel':''}" onclick="sel_slot('${t}')">${t}</button>`).join('')
+  list.innerHTML=st.dispos[st.date].map(t=>`<button class="slotbtn ${st.slot===t?'sel':''}" onclick="sel_slot('${t}')">${t}</button>`).join('')
 }
 
-function sel_slot(t){
-  st.slot=t; render_slots()
-  document.getElementById('b2').disabled=false
-}
+function sel_slot(t){st.slot=t;render_slots();document.getElementById('b2').disabled=false}
 
-// ─── Formulaire ──────────────────────────────────────────────────
 function valider_form(){
-  const fp=document.getElementById('fp').value.trim()
-  const fn=document.getElementById('fn').value.trim()
-  const fe=document.getElementById('fe').value.trim()
-  if(!fp||!fn||!fe){alert('Merci de remplir les champs obligatoires (prénom, nom, email).'); return}
+  if(!document.getElementById('fp').value.trim()||!document.getElementById('fn').value.trim()||!document.getElementById('fe').value.trim()){
+    alert('Merci de remplir les champs obligatoires (prénom, nom, email).');return
+  }
   gostep(4)
 }
 
-// ─── Paiement ────────────────────────────────────────────────────
-function render_sum(){
+function render_recap(){
   const d=new Date(st.date+'T12:00:00')
   const dl=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})
   document.getElementById('sum-box').innerHTML=`
@@ -353,115 +264,52 @@ function render_sum(){
     <div class="sum-row"><span class="sum-label">Heure</span><span class="sum-val">${st.slot}</span></div>
     <div class="sum-row"><span class="sum-label">Durée</span><span class="sum-val">${st.svc.dur}</span></div>
     <hr class="sum-divider">
-    <div class="sum-row sum-total">
-      <span class="sum-label" style="font-weight:600">Total</span>
-      <span class="sum-val">${st.svc.price===0?'Offert':st.svc.price+' €'}</span>
-    </div>`
-}
-
-async function init_payment_step(){
-  render_sum()
-  const paySec=document.getElementById('payment-section')
-  const btnPay=document.getElementById('btn-pay')
-
-  // Service gratuit → pas de paiement Stripe
-  if(st.svc.price===0){
-    paySec.style.display='none'
-    btnPay.textContent='Confirmer la réservation'
-    return
-  }
-
-  // Service payant → initialiser Stripe
-  paySec.style.display='block'
-  btnPay.textContent='Payer et confirmer'
-  document.getElementById('stripe-loading').style.display='block'
-  document.getElementById('stripe-element').innerHTML=''
-
-  try {
-    // Demander un PaymentIntent à notre fonction Vercel
-    const resp=await fetch('/api/payment',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({amount:st.svc.price, service:st.svc.name})
-    })
-    const {clientSecret, error:apiErr}=await resp.json()
-    if(apiErr) throw new Error(apiErr)
-
-    // Monter le formulaire Stripe
-    const elements=stripeClient.elements({clientSecret, locale:'fr'})
-    const paymentEl=elements.create('payment',{layout:'tabs'})
-    paymentEl.mount('#stripe-element')
-    paymentEl.on('ready',()=>{ document.getElementById('stripe-loading').style.display='none' })
-    st.stripeElements=elements
-
-  } catch(err){
-    document.getElementById('stripe-loading').textContent='Erreur de chargement du paiement. Réessaie.'
-  }
+    <div class="sum-row sum-total"><span class="sum-label" style="font-weight:600">Total</span>
+    <span class="sum-val">${st.svc.price===0?'Offert':st.svc.price+' €'}</span></div>`
+  document.getElementById('info-paiement').style.display=st.svc.price>0?'block':'none'
+  document.getElementById('btn-pay').textContent=st.svc.price>0?'Continuer vers le paiement →':'Confirmer la réservation'
 }
 
 async function confirmer_resa(){
   const btn=document.getElementById('btn-pay')
   const errEl=document.getElementById('error-pay')
-  btn.disabled=true; btn.textContent='Traitement...'
+  btn.disabled=true;btn.textContent='Enregistrement...'
   errEl.style.display='none'
-
-  // Si service payant → confirmer le paiement Stripe d'abord
-  if(st.svc.price>0){
-    const {error, paymentIntent}=await stripeClient.confirmPayment({
-      elements: st.stripeElements,
-      redirect: 'if_required',
-      confirmParams:{ return_url: window.location.href }
-    })
-    if(error){
-      errEl.textContent=error.message||'Paiement refusé. Vérifie tes informations.'
-      errEl.style.display='block'
-      btn.disabled=false; btn.textContent='Payer et confirmer'
-      return
-    }
-    if(paymentIntent.status!=='succeeded'){
-      errEl.textContent='Le paiement n\'a pas abouti. Réessaie.'
-      errEl.style.display='block'
-      btn.disabled=false; btn.textContent='Payer et confirmer'
-      return
-    }
-  }
-
-  // Enregistrer la réservation dans Supabase
-  const payload={
-    service: st.svc.name,
-    date: st.date,
-    heure: st.slot,
-    prenom: document.getElementById('fp').value.trim(),
-    nom: document.getElementById('fn').value.trim(),
-    email: document.getElementById('fe').value.trim(),
-    telephone: document.getElementById('ft').value.trim()||null,
-    message: document.getElementById('fm').value.trim()||null,
-    prix: st.svc.price,
-    statut: 'confirmé'
-  }
-
-  const {error:resErr}=await db.from('reservations').insert(payload)
+  const prenom=document.getElementById('fp').value.trim()
+  const nom=document.getElementById('fn').value.trim()
+  const email=document.getElementById('fe').value.trim()
+  const{error:resErr}=await db.from('reservations').insert({
+    service:st.svc.name,date:st.date,heure:st.slot,prenom,nom,email,
+    telephone:document.getElementById('ft').value.trim()||null,
+    message:document.getElementById('fm').value.trim()||null,
+    prix:st.svc.price,statut:st.svc.price===0?'confirmé':'en attente'
+  })
   if(resErr){
-    errEl.textContent='Paiement reçu mais erreur d\'enregistrement. Contacte-nous avec ton email.'
-    errEl.style.display='block'
-    btn.disabled=false
+    errEl.textContent='Erreur lors de l\'enregistrement. Réessaie ou contacte-nous.'
+    errEl.style.display='block';btn.disabled=false
+    btn.textContent=st.svc.price>0?'Continuer vers le paiement →':'Confirmer la réservation'
     return
   }
-
-  // Marquer le créneau comme indisponible
   await db.from('disponibilites').update({disponible:false}).eq('date',st.date).eq('heure',st.slot)
-
-  // Afficher la confirmation
+  if(st.svc.price===0){
+    const d=new Date(st.date+'T12:00:00')
+    document.getElementById('conf-det').textContent=`${st.svc.name} — ${d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})} à ${st.slot}`
+    gostep(5);return
+  }
   const d=new Date(st.date+'T12:00:00')
-  const dl=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})
-  document.getElementById('conf-det').textContent=`${st.svc.name} — ${dl} à ${st.slot}`
-  gostep(5)
+  const dl=d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'})
+  const dlFull=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})
+  // Sauvegarder les infos pour la page de confirmation après paiement
+  localStorage.setItem('resa_pending', JSON.stringify({
+    svc: st.svc.name, date: st.date, date_label: dlFull, heure: st.slot, email
+  }))
+  btn.textContent='Redirection vers le paiement...'
+  window.location.href=`${st.svc.stripeLink}?prefilled_email=${encodeURIComponent(email)}&client_reference_id=${encodeURIComponent(prenom+' '+nom+' — '+dl+' '+st.slot)}`
 }
 
-// ─── Reset ───────────────────────────────────────────────────────
 function reset_booking(){
-  st={step:1,svc:null,date:null,slot:null,dispos:{},month:new Date(today.getFullYear(),today.getMonth(),1),stripeElements:null,resaId:null}
-  render_svcs(); render_prog()
+  st={step:1,svc:null,date:null,slot:null,dispos:{},month:new Date(today.getFullYear(),today.getMonth(),1)}
+  render_svcs();render_prog()
   document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'))
   document.getElementById('s1').classList.add('active')
   document.getElementById('b1').disabled=true
@@ -469,8 +317,24 @@ function reset_booking(){
   window.scrollTo(0,0)
 }
 
-// ─── Init ────────────────────────────────────────────────────────
-render_svcs(); render_prog()
+render_svcs();render_prog()
+
+// ─── Détection retour Stripe ─────────────────────────────────────
+const params = new URLSearchParams(window.location.search)
+if(params.get('paid') === '1'){
+  const saved = JSON.parse(localStorage.getItem('resa_pending') || '{}')
+  if(saved.svc){
+    document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'))
+    document.getElementById('s5').classList.add('active')
+    document.getElementById('prog').style.display='none'
+    document.getElementById('conf-det').textContent = `${saved.svc} — ${saved.date_label} à ${saved.heure}`
+    // Mettre à jour le statut en confirmé dans Supabase
+    db.from('reservations').update({statut:'confirmé'}).eq('email', saved.email).eq('date', saved.date).eq('heure', saved.heure)
+    localStorage.removeItem('resa_pending')
+    // Nettoyer l'URL sans recharger la page
+    window.history.replaceState({}, '', window.location.pathname)
+  }
+}
 </script>
 </body>
 </html>
